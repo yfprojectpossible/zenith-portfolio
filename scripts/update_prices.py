@@ -121,12 +121,7 @@ def parse_chart(payload: dict, now: datetime | None = None) -> dict:
     if not isinstance(currency, str) or not currency.strip():
         raise ValueError("chart has no currency")
 
-    tz_name = meta.get("exchangeTimezoneName") or "UTC"
-    try:
-        exchange_tz = ZoneInfo(tz_name)
-    except Exception:
-        exchange_tz = timezone.utc
-    session_date = datetime.fromtimestamp(last_stamp, exchange_tz).date().isoformat()
+    session_date = datetime.fromtimestamp(last_stamp, _exchange_zone(meta)).date().isoformat()
     return {
         "close": _round_price(last_close, hint),
         "previousClose": _round_price(float(previous), hint),
@@ -136,15 +131,40 @@ def parse_chart(payload: dict, now: datetime | None = None) -> dict:
 
 
 def _drop_open_session(pairs: list[tuple[int, float]], meta: dict, now: datetime) -> list[tuple[int, float]]:
+    """Drop a bar from a regular session that has not ended.
+
+    Bursa's 17:30 Malaysia run is after the 17:00 close, so that day's bar
+    stays. The same clock time is 04:30 in New York, before the cash open, so
+    a same-day US bar (including one stamped before 09:30) is not a close.
+    """
     period = (meta.get("currentTradingPeriod") or {}).get("regular") or {}
     start = period.get("start")
     end = period.get("end")
-    if not pairs or not isinstance(start, (int, float)) or not isinstance(end, (int, float)):
+    if not pairs or not _is_epoch(start) or not _is_epoch(end):
         return pairs
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=timezone.utc)
+    if now.timestamp() >= float(end):
+        return pairs
+    exchange_tz = _exchange_zone(meta)
+    session_day = datetime.fromtimestamp(float(start), exchange_tz).date()
     last_stamp = pairs[-1][0]
-    if start <= last_stamp < end and now.timestamp() < end:
+    last_day = datetime.fromtimestamp(last_stamp, exchange_tz).date()
+    if last_day == session_day or last_stamp >= float(start):
         return pairs[:-1]
     return pairs
+
+
+def _is_epoch(value: object) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def _exchange_zone(meta: dict):
+    tz_name = meta.get("exchangeTimezoneName") or "UTC"
+    try:
+        return ZoneInfo(tz_name)
+    except Exception:
+        return timezone.utc
 
 
 def _round_price(value: float, hint: object) -> float:

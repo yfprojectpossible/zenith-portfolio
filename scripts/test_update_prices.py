@@ -39,6 +39,30 @@ CDNA_CHART = {
 }
 
 
+def _session_chart(tz_name, currency, hint, bars, start, end):
+    return {
+        "chart": {
+            "result": [
+                {
+                    "meta": {
+                        "currency": currency,
+                        "priceHint": hint,
+                        "exchangeTimezoneName": tz_name,
+                        "currentTradingPeriod": {
+                            "regular": {
+                                "start": int(start.timestamp()),
+                                "end": int(end.timestamp()),
+                            }
+                        },
+                    },
+                    "timestamp": [int(stamp.timestamp()) for stamp, _close in bars],
+                    "indicators": {"quote": [{"close": [price for _stamp, price in bars]}]},
+                }
+            ]
+        }
+    }
+
+
 class SymbolTests(unittest.TestCase):
     def test_us_symbol_is_unchanged(self):
         self.assertEqual(update_prices.yahoo_symbol("cdna", "US"), "CDNA")
@@ -116,6 +140,63 @@ class ParseTests(unittest.TestCase):
         closed = update_prices.parse_chart(payload, now=after)
         self.assertEqual(closed["close"], 10.5)
         self.assertEqual(closed["previousClose"], 9.0)
+
+    def test_malaysia_afternoon_keeps_bursa_and_skips_open_us_session(self):
+        # 17:30 in Malaysia, after Bursa's 17:00 close and before the US open.
+        now = datetime(2026, 12, 3, 17, 30, tzinfo=ZoneInfo("Asia/Kuala_Lumpur"))
+        myt = ZoneInfo("Asia/Kuala_Lumpur")
+        et = ZoneInfo("America/New_York")
+
+        bursa = _session_chart(
+            "Asia/Kuala_Lumpur",
+            "MYR",
+            4,
+            [
+                (datetime(2026, 12, 2, 9, 0, tzinfo=myt), 1.71),
+                (datetime(2026, 12, 3, 9, 0, tzinfo=myt), 1.82),
+            ],
+            datetime(2026, 12, 3, 9, 0, tzinfo=myt),
+            datetime(2026, 12, 3, 17, 0, tzinfo=myt),
+        )
+        parsed = update_prices.parse_chart(bursa, now=now)
+        self.assertEqual(parsed["date"], "2026-12-03")
+        self.assertEqual(parsed["close"], 1.82)
+        self.assertEqual(parsed["previousClose"], 1.71)
+
+        # A premarket US print, stamped before the 09:30 open, is not a close.
+        us = _session_chart(
+            "America/New_York",
+            "USD",
+            2,
+            [
+                (datetime(2026, 12, 1, 9, 30, tzinfo=et), 136.0),
+                (datetime(2026, 12, 2, 9, 30, tzinfo=et), 137.5),
+                (datetime(2026, 12, 3, 4, 0, tzinfo=et), 140.0),
+            ],
+            datetime(2026, 12, 3, 9, 30, tzinfo=et),
+            datetime(2026, 12, 3, 16, 0, tzinfo=et),
+        )
+        us_parsed = update_prices.parse_chart(us, now=now)
+        self.assertEqual(us_parsed["date"], "2026-12-02")
+        self.assertEqual(us_parsed["close"], 137.5)
+        self.assertEqual(us_parsed["previousClose"], 136.0)
+
+        evening = datetime(2026, 12, 3, 22, 30, tzinfo=timezone.utc)
+        us_closed = _session_chart(
+            "America/New_York",
+            "USD",
+            2,
+            [
+                (datetime(2026, 12, 2, 9, 30, tzinfo=et), 137.5),
+                (datetime(2026, 12, 3, 9, 30, tzinfo=et), 139.87),
+            ],
+            datetime(2026, 12, 3, 9, 30, tzinfo=et),
+            datetime(2026, 12, 3, 16, 0, tzinfo=et),
+        )
+        closed = update_prices.parse_chart(us_closed, now=evening)
+        self.assertEqual(closed["date"], "2026-12-03")
+        self.assertEqual(closed["close"], 139.87)
+        self.assertEqual(closed["previousClose"], 137.5)
 
     def test_null_candles_are_skipped(self):
         payload = {
@@ -330,6 +411,7 @@ class RepoTests(unittest.TestCase):
 
     def test_schedule_and_pages_files(self):
         workflow = (ROOT / ".github/workflows/update-prices.yml").read_text(encoding="utf-8")
+        self.assertIn("30 9 * * 1-5", workflow)
         self.assertIn("30 22 * * 1-5", workflow)
         self.assertIn("workflow_dispatch", workflow)
         self.assertIn("contents: write", workflow)

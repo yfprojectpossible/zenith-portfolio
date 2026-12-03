@@ -69,15 +69,20 @@ To remove a holding, delete its object, fix the commas, and commit the same way.
 
 ## Prices
 
-[`.github/workflows/update-prices.yml`](.github/workflows/update-prices.yml) runs at **22:30 UTC, Monday to Friday**. That is **06:30 in Malaysia, Tuesday to Saturday**, after the US close. You can also run it yourself: **Actions → Update prices → Run workflow**.
+[`.github/workflows/update-prices.yml`](.github/workflows/update-prices.yml) runs twice each weekday:
+
+- **17:30 in Malaysia, Monday to Friday** (09:30 UTC), after Bursa closes at 17:00. US stocks keep the previous completed close, because New York has not finished that session.
+- **06:30 in Malaysia, Tuesday to Saturday** (22:30 UTC, Monday to Friday), after the US close.
+
+You can also run it yourself: **Actions → Update prices → Run workflow**.
 
 The job reads `holdings.json` and requests the latest completed daily close from Yahoo Finance’s chart endpoint. No API key. It writes `prices.json` and commits it.
 
-A manual run while a market is still open keeps the previous completed close, not a live price.
+A run never treats an open session as a close, including the Malaysia afternoon run while the US market is still ahead. A manual run while a market is open keeps the previous completed close, not a live price.
 
 If a quote fails, that holding keeps its last close and is marked **stale**. **Last updated** on the page is Malaysia time (UTC+8).
 
-GitHub sometimes starts a scheduled run a few minutes late. That still lands after the US close (21:00 UTC in winter, 20:00 UTC in summer), and after Bursa, Singapore, and Hong Kong.
+GitHub sometimes starts a scheduled run a few minutes late. The afternoon run is still after Bursa, Singapore, and Hong Kong. The morning run is after the US close (21:00 UTC in winter, 20:00 UTC in summer).
 
 ## One-time setup
 

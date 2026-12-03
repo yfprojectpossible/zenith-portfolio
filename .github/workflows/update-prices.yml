@@ -1,11 +1,16 @@
 name: Update prices
 
-# 22:30 UTC Monday–Friday, after the US cash close (16:00 New York).
-# In Malaysia (UTC+8) that is 06:30 the next morning, Tuesday–Saturday.
+# Two weekday runs, both in UTC. Each one stores only completed sessions.
+# 09:30 UTC Monday–Friday is 17:30 in Malaysia, 30 minutes after Bursa's 17:00
+# close. New York is still before the cash open, so US quotes stay on the
+# previous completed close.
+# 22:30 UTC Monday–Friday is 06:30 in Malaysia the next morning, Tuesday–Saturday,
+# after the US cash close (16:00 New York).
 # The update job commits prices.json. Under Settings → Actions → General →
 # Workflow permissions, choose "Read and write permissions", or the push is rejected.
 on:
   schedule:
+    - cron: "30 9 * * 1-5"
     - cron: "30 22 * * 1-5"
   workflow_dispatch:
   pull_request:
