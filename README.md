@@ -22,7 +22,8 @@ The file starts like this:
     "company": "CareDx",
     "market": "US",
     "currency": "USD",
-    "buyIn": 78.83
+    "buyIn": 78.83,
+    "buyInDate": "2026-12-01"
   }
 ]
 ```
@@ -36,7 +37,8 @@ To also track 1,000 shares of Gamuda, bought at RM4.20, it becomes:
     "company": "CareDx",
     "market": "US",
     "currency": "USD",
-    "buyIn": 78.83
+    "buyIn": 78.83,
+    "buyInDate": "2026-12-01"
   },
   {
     "ticker": "5398",
@@ -44,6 +46,7 @@ To also track 1,000 shares of Gamuda, bought at RM4.20, it becomes:
     "market": "MY",
     "currency": "MYR",
     "buyIn": 4.2,
+    "buyInDate": "2026-11-18",
     "shares": 1000
   }
 ]
@@ -58,6 +61,7 @@ To remove a holding, delete its object, fix the commas, and commit the same way.
 - `market` — `US`, `MY`, `SG`, or `HK`.
 - `currency` — the currency of `buyIn`: `USD`, `MYR`, `SGD`, or `HKD`.
 - `buyIn` — the price you paid per share.
+- `buyInDate` — optional. The day you bought, written `YYYY-MM-DD`, such as `2026-11-18`. The page shows that date and how many days you have held it, counted in Malaysia time. Leave it out and the column shows a dash.
 - `shares` — optional. Leave it out and the page shows the gain per share only. Set it and the page also shows the total gain or loss.
 
 `prices.json` is written by the Action. Do not edit it by hand. A new holding stays blank until the next successful update. Nothing is filled in with a guess.

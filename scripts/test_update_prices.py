@@ -265,6 +265,7 @@ class RepoTests(unittest.TestCase):
                     "market": "US",
                     "currency": "USD",
                     "buyIn": 78.83,
+                    "buyInDate": "2026-12-01",
                 }
             ],
         )

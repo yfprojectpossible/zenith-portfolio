@@ -69,7 +69,7 @@ function tone(value) {
 }
 
 function formatSessionDate(iso) {
-  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "—";
+  if (isoDateUtc(iso) == null) return "—";
   const [year, month, day] = iso.split("-").map(Number);
   return new Intl.DateTimeFormat("en-GB", {
     day: "numeric",
@@ -77,6 +77,39 @@ function formatSessionDate(iso) {
     year: "numeric",
     timeZone: "UTC",
   }).format(new Date(Date.UTC(year, month - 1, day)));
+}
+
+function isoDateUtc(iso) {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+  const [year, month, day] = iso.split("-").map(Number);
+  const utc = Date.UTC(year, month - 1, day);
+  const check = new Date(utc);
+  if (check.getUTCFullYear() !== year || check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day) {
+    return null;
+  }
+  return utc;
+}
+
+function malaysiaDateIso(now = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kuala_Lumpur",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+}
+
+function daysHeld(iso, now = new Date()) {
+  const bought = isoDateUtc(typeof iso === "string" ? iso.trim() : "");
+  const today = isoDateUtc(malaysiaDateIso(now));
+  if (bought == null || today == null) return null;
+  return Math.round((today - bought) / 86400000);
+}
+
+function formatDaysHeld(days) {
+  if (days == null || !Number.isFinite(days) || days < 0) return null;
+  if (days === 1) return "1 day";
+  return `${days} days`;
 }
 
 function formatUpdated(iso) {
@@ -117,7 +150,7 @@ function quoteIndex(quotes) {
   return index;
 }
 
-function buildRows(holdings, quotes) {
+function buildRows(holdings, quotes, now = new Date()) {
   const index = quoteIndex(quotes);
   return holdings.map((holding) => {
     const ticker = String(holding.ticker || "").trim().toUpperCase();
@@ -125,6 +158,9 @@ function buildRows(holdings, quotes) {
     const company = String(holding.company || "").trim();
     const currency = String(holding.currency || "").trim().toUpperCase();
     const buyIn = numberOrNull(holding.buyIn);
+    const rawDate = String(holding.buyInDate || "").trim();
+    const buyInDate = isoDateUtc(rawDate) != null ? rawDate : null;
+    const held = daysHeld(buyInDate, now);
     let shares = numberOrNull(holding.shares);
     if (shares != null && shares < 0) shares = null;
     const quote = index.get(`${ticker}|${market}`);
@@ -146,6 +182,8 @@ function buildRows(holdings, quotes) {
       quoteCurrency,
       priceCurrency,
       buyIn,
+      buyInDate,
+      daysHeld: held != null && held >= 0 ? held : null,
       shares,
       close,
       previous,
@@ -245,6 +283,16 @@ function holdingCell(row) {
       row.market ? h("span", { class: "market", text: row.market }) : null
     ),
     row.company ? h("div", { class: "company", text: row.company }) : null
+  );
+}
+
+function buyInDateCell(row) {
+  if (!row.buyInDate) return h("span", { class: "num", text: "—" });
+  const held = formatDaysHeld(row.daysHeld);
+  return lines(
+    "stack",
+    h("span", { class: "num", text: formatSessionDate(row.buyInDate) }),
+    held ? h("span", { class: "meta", text: held }) : null
   );
 }
 
@@ -453,6 +501,7 @@ function renderTable(rows, summary) {
       null,
       h("th", { scope: "col", text: "Holding" }),
       h("th", { scope: "col", class: "num", text: "Buy-in" }),
+      h("th", { scope: "col", class: "num", text: "Buy-in date" }),
       h("th", { scope: "col", class: "num", text: "Close" }),
       h("th", { scope: "col", class: "num", text: "Day" }),
       h("th", { scope: "col", class: "num", text: "Since buy-in" }),
@@ -468,6 +517,7 @@ function renderTable(rows, summary) {
         null,
         h("th", { scope: "row" }, holdingCell(row)),
         td("Buy-in", "num", amountSpan(row.buyIn, row.currency)),
+        td("Buy-in date", "num", buyInDateCell(row)),
         td("Close", "num", closeCell(row)),
         td("Day", "num", dayCell(row)),
         td("Since buy-in", "num", gainCell(row)),
@@ -491,6 +541,7 @@ function renderTable(rows, summary) {
         )
       ),
       td("Buy-in", "num", h("span", { class: "num", text: "—" })),
+      td("Buy-in date", "num", h("span", { class: "num", text: "—" })),
       td("Close", "num", h("span", { class: "meta", text: closeLabel(summary) })),
       td("Day", "num", summaryMetric(summary.dayPct, dayMoney(summary))),
       td("Since buy-in", "num", summaryMetric(summary.gainPct)),
@@ -503,14 +554,14 @@ function renderTable(rows, summary) {
     h("h2", { text: "Holdings" }),
     h("p", {
       class: "hint",
-      text: "Total is the gain or loss since buy-in for the whole position. It stays blank when shares are not set.",
+      text: "Days held run from the buy-in date to today in Malaysia. Total stays blank when shares are not set.",
     }),
     h(
       "table",
       null,
       h("caption", {
         class: "sr",
-        text: "Holdings, with buy-in, latest close, day change, and gain since buy-in.",
+        text: "Holdings, with buy-in, buy-in date, latest close, day change, and gain since buy-in.",
       }),
       head,
       body,
@@ -599,6 +650,8 @@ if (typeof module !== "undefined" && module.exports) {
     formatSessionDate,
     formatUpdated,
     formatShares,
+    daysHeld,
+    formatDaysHeld,
     tone,
   };
 }
