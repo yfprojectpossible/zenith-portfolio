@@ -63,6 +63,18 @@ def yahoo_symbol(ticker: str, market: str) -> str:
     return symbol
 
 
+def quote_symbol(holding: dict) -> str:
+    """Yahoo symbol for a holding.
+
+    ``symbol`` overrides the market rule, so a Malaysia label such as
+    ``0270.MY`` can still be fetched as ``0270.KL``.
+    """
+    explicit = str(holding.get("symbol") or "").strip()
+    if explicit:
+        return explicit.upper()
+    return yahoo_symbol(str(holding.get("ticker") or ""), str(holding.get("market") or ""))
+
+
 def parse_chart(payload: dict, now: datetime | None = None) -> dict:
     """Return the last completed daily close.
 
@@ -290,7 +302,7 @@ def build_prices(holdings: list, previous: dict, fetch, now: datetime | None = N
         prior = saved.get(key)
         label = f"{key[0]} ({market})"
         try:
-            symbol = yahoo_symbol(ticker, market)
+            symbol = quote_symbol(holding)
         except ValueError as exc:
             quotes.append(_failed_quote(key[0], market, None, prior, _clean_reason(exc)))
             _log_failure(label, prior, _clean_reason(exc))

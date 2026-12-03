@@ -56,7 +56,8 @@ To remove a holding, delete its object, fix the commas, and commit the same way.
 
 ### Fields
 
-- `ticker` — the exchange code. US: `CDNA`. Bursa: `5398`. Singapore: `D05`. Hong Kong: `700` or `0700`. Do not add `.KL`, `.SI`, or `.HK`. The updater adds them.
+- `ticker` — the label on the page. US: `CDNA`. Bursa: `5398`. Singapore: `D05`. Hong Kong: `700` or `0700`. A Malaysia-style code such as `0270.MY` is fine too.
+- `symbol` — optional. The Yahoo symbol, when it is not the one the updater would build from `ticker` and `market`. NationGate is labeled `0270.MY` and fetched as `0270.KL`. Leave this out for a normal code; the updater adds `.KL`, `.SI`, or `.HK` itself.
 - `company` — the name on the page.
 - `market` — `US`, `MY`, `SG`, or `HK`.
 - `currency` — the currency of `buyIn`: `USD`, `MYR`, `SGD`, or `HKD`.

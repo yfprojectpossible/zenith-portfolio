@@ -229,6 +229,47 @@ class MergeTests(unittest.TestCase):
         self.assertNotIn("4.2", json.dumps(quote))
         self.assertNotIn("1000", json.dumps(quote))
 
+    def test_display_ticker_can_differ_from_yahoo_symbol(self):
+        holdings = [
+            {
+                "ticker": "0270.MY",
+                "symbol": "0270.KL",
+                "company": "NATGATE",
+                "market": "MY",
+                "currency": "MYR",
+                "buyIn": 2,
+            }
+        ]
+        calls = []
+
+        def fetch(symbol):
+            calls.append(symbol)
+            return {
+                "chart": {
+                    "result": [
+                        {
+                            "meta": {
+                                "currency": "MYR",
+                                "priceHint": 4,
+                                "exchangeTimezoneName": "Asia/Kuala_Lumpur",
+                            },
+                            "timestamp": [1_700_000_000, 1_700_086_400],
+                            "indicators": {"quote": [{"close": [1.71, 1.82]}]},
+                        }
+                    ]
+                }
+            }
+
+        payload = update_prices.build_prices(holdings, {"quotes": []}, fetch, now=NOW)
+        self.assertEqual(calls, ["0270.KL"])
+        quote = payload["quotes"][0]
+        self.assertEqual(quote["ticker"], "0270.MY")
+        self.assertEqual(quote["symbol"], "0270.KL")
+        self.assertEqual(quote["close"], 1.82)
+        self.assertEqual(quote["previousClose"], 1.71)
+        self.assertFalse(quote["stale"])
+        self.assertNotIn("0270.MY.KL", json.dumps(quote))
+
     def test_duplicate_holdings_share_one_quote(self):
         holdings = [
             {"ticker": "CDNA", "market": "US", "buyIn": 78.83},
@@ -276,8 +317,9 @@ class RepoTests(unittest.TestCase):
                     "buyInDate": "2026-11-30",
                 },
                 {
-                    "ticker": "0270",
-                    "company": "NationGate",
+                    "ticker": "0270.MY",
+                    "symbol": "0270.KL",
+                    "company": "NATGATE",
                     "market": "MY",
                     "currency": "MYR",
                     "buyIn": 2.00,

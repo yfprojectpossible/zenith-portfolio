@@ -16,8 +16,9 @@
     "buyInDate": "2026-11-30"
   },
   {
-    "ticker": "0270",
-    "company": "NationGate",
+    "ticker": "0270.MY",
+    "symbol": "0270.KL",
+    "company": "NATGATE",
     "market": "MY",
     "currency": "MYR",
     "buyIn": 2.00,
