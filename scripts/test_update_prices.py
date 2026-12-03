@@ -274,6 +274,14 @@ class RepoTests(unittest.TestCase):
                     "currency": "USD",
                     "buyIn": 131.19,
                     "buyInDate": "2026-11-30",
+                },
+                {
+                    "ticker": "0270",
+                    "company": "NationGate",
+                    "market": "MY",
+                    "currency": "MYR",
+                    "buyIn": 2.00,
+                    "buyInDate": "2026-11-05",
                 }
             ],
         )
@@ -285,8 +293,8 @@ class RepoTests(unittest.TestCase):
         self.assertIn("contents: write", workflow)
         self.assertTrue((ROOT / ".nojekyll").is_file())
         html = (ROOT / "index.html").read_text(encoding="utf-8")
-        self.assertIn('src="app.js"', html)
-        self.assertIn('href="styles.css"', html)
+        self.assertIn('src="app.js?', html)
+        self.assertIn('href="styles.css?', html)
         script = (ROOT / "app.js").read_text(encoding="utf-8")
         self.assertIn("holdings.json", script)
         self.assertIn("prices.json", script)
