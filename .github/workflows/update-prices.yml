@@ -1,0 +1,68 @@
+name: Update prices
+
+# 22:30 UTC Monday–Friday, after the US cash close (16:00 New York).
+# In Malaysia (UTC+8) that is 06:30 the next morning, Tuesday–Saturday.
+# The update job commits prices.json. Under Settings → Actions → General →
+# Workflow permissions, choose "Read and write permissions", or the push is rejected.
+on:
+  schedule:
+    - cron: "30 22 * * 1-5"
+  workflow_dispatch:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Test close parsing and stale behaviour
+        run: python3 -m unittest discover -s scripts -p "test_*.py"
+
+      - name: Test page calculations
+        run: node scripts/test_page.js
+
+  update:
+    needs: test
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: update-prices
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch official closes
+        run: python3 scripts/update_prices.py
+
+      - name: Commit prices.json
+        run: |
+          set -eu
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- prices.json
+          if git diff --cached --quiet; then
+            echo "prices.json unchanged"
+            exit 0
+          fi
+          git commit -m "Update closing prices"
+          branch="${GITHUB_REF_NAME}"
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:${branch}"; then
+              exit 0
+            fi
+            echo "Push failed (attempt ${attempt}); rebasing onto origin/${branch}"
+            git pull --rebase --no-edit origin "${branch}"
+          done
+          echo "Could not push prices.json"
+          exit 1

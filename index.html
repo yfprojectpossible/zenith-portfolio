@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zenith Portfolio</title>
+  <meta name="description" content="Daily official closes for a personal stock portfolio, measured from each buy-in.">
+  <meta name="theme-color" content="#efe7da" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141210" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M5 23.5 12.2 14.2l3.8 3.4L27 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M20 7.5h7V14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div>
+          <h1>Zenith</h1>
+          <p class="tag">Daily closes, from your buy-in.</p>
+        </div>
+      </div>
+      <div class="updated">
+        <p class="kicker">Last updated</p>
+        <p class="when" id="updated">Loading…</p>
+        <a class="edit" href="https://github.com/yfprojectpossible/zenith-portfolio/edit/main/holdings.json">Edit holdings</a>
+      </div>
+    </header>
+    <main id="app">
+      <p class="loading">Loading holdings…</p>
+    </main>
+    <footer class="foot">
+      <p>Official session closes from Yahoo Finance. If a fetch fails, the last close is kept and marked stale. Not investment advice.</p>
+      <p class="foot-links">
+        <a href="https://github.com/yfprojectpossible/zenith-portfolio/blob/main/holdings.json">holdings.json</a>
+        <a href="https://github.com/yfprojectpossible/zenith-portfolio/actions/workflows/update-prices.yml">Price updates</a>
+      </p>
+    </footer>
+  </div>
+  <noscript>
+    <p class="banner wrap">Turn on JavaScript to see the portfolio. The numbers live in holdings.json and prices.json.</p>
+  </noscript>
+  <script src="app.js"></script>
+</body>
+</html>

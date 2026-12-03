@@ -1,0 +1,16 @@
+{
+  "updatedAt": "2026-12-03T18:52:54+08:00",
+  "source": "yahoo-finance-chart",
+  "quotes": [
+    {
+      "ticker": "CDNA",
+      "market": "US",
+      "symbol": "CDNA",
+      "close": 87.01,
+      "previousClose": 79.05,
+      "date": "2026-12-02",
+      "currency": "USD",
+      "stale": false
+    }
+  ]
+}
