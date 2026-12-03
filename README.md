@@ -69,12 +69,14 @@ To remove a holding, delete its object, fix the commas, and commit the same way.
 
 ## Prices
 
-[`.github/workflows/update-prices.yml`](.github/workflows/update-prices.yml) runs twice each weekday:
+[`.github/workflows/update-prices.yml`](.github/workflows/update-prices.yml) runs twice, on Malaysia time:
 
-- **17:30 in Malaysia, Monday to Friday** (09:30 UTC), after Bursa closes at 17:00. US stocks keep the previous completed close, because New York has not finished that session.
-- **06:30 in Malaysia, Tuesday to Saturday** (22:30 UTC, Monday to Friday), after the US close.
+- **17:30 Monday to Friday**, after Bursa closes at 17:00. US stocks keep the previous completed close, because New York has not finished that session.
+- **06:30 Tuesday to Saturday**, after the US close.
 
 You can also run it yourself: **Actions → Update prices → Run workflow**.
+
+The person who last changes those cron lines must be a GitHub user with write access to this repo. If a bot commits that change, the schedule stays switched on but does not run.
 
 The job reads `holdings.json` and requests the latest completed daily close from Yahoo Finance’s chart endpoint. No API key. It writes `prices.json` and commits it.
 

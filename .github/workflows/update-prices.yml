@@ -1,17 +1,20 @@
 name: Update prices
 
-# Two weekday runs, both in UTC. Each one stores only completed sessions.
-# 09:30 UTC Monday–Friday is 17:30 in Malaysia, 30 minutes after Bursa's 17:00
-# close. New York is still before the cash open, so US quotes stay on the
-# previous completed close.
-# 22:30 UTC Monday–Friday is 06:30 in Malaysia the next morning, Tuesday–Saturday,
-# after the US cash close (16:00 New York).
+# Two weekday runs, in Malaysia time. Each one stores only completed sessions.
+# 17:30 Monday–Friday is 30 minutes after Bursa's 17:00 close. New York is still
+# before the cash open, so US quotes stay on the previous completed close.
+# 06:30 Tuesday–Saturday is after the US cash close (16:00 New York).
+# GitHub runs a schedule as the user who last changed these cron lines. That
+# user must have write access, so this file's schedule edits need to be
+# committed by the repository owner, not a bot.
 # The update job commits prices.json. Under Settings → Actions → General →
 # Workflow permissions, choose "Read and write permissions", or the push is rejected.
 on:
   schedule:
-    - cron: "30 9 * * 1-5"
-    - cron: "30 22 * * 1-5"
+    - cron: "30 17 * * 1-5"
+      timezone: Asia/Kuala_Lumpur
+    - cron: "30 6 * * 2-6"
+      timezone: Asia/Kuala_Lumpur
   workflow_dispatch:
   pull_request:
 
