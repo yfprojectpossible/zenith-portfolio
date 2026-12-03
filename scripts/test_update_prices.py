@@ -411,8 +411,8 @@ class RepoTests(unittest.TestCase):
 
     def test_schedule_and_pages_files(self):
         workflow = (ROOT / ".github/workflows/update-prices.yml").read_text(encoding="utf-8")
-        self.assertIn("30 17 * * 1-5", workflow)
-        self.assertIn("30 6 * * 2-6", workflow)
+        self.assertIn("30 17 * * MON-FRI", workflow)
+        self.assertIn("30 6 * * TUE-SAT", workflow)
         self.assertIn("timezone: Asia/Kuala_Lumpur", workflow)
         self.assertIn("workflow_dispatch", workflow)
         self.assertIn("contents: write", workflow)
