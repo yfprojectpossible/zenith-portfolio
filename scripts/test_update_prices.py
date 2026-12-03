@@ -266,6 +266,14 @@ class RepoTests(unittest.TestCase):
                     "currency": "USD",
                     "buyIn": 78.83,
                     "buyInDate": "2026-12-01",
+                },
+                {
+                    "ticker": "SPCX",
+                    "company": "SpaceX",
+                    "market": "US",
+                    "currency": "USD",
+                    "buyIn": 131.19,
+                    "buyInDate": "2026-11-30",
                 }
             ],
         )
