@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07T18:44:01+08:00",
+  "updatedAt": "2026-12-08T07:29:25+08:00",
   "source": "yahoo-finance-chart",
   "quotes": [
     {
@@ -16,9 +16,9 @@
       "ticker": "CDNA",
       "market": "US",
       "symbol": "CDNA",
-      "close": 83.24,
-      "previousClose": 84.71,
-      "date": "2026-12-04",
+      "close": 85.56,
+      "previousClose": 83.24,
+      "date": "2026-12-07",
       "currency": "USD",
       "stale": false
     },
@@ -26,9 +26,9 @@
       "ticker": "SPCX",
       "market": "US",
       "symbol": "SPCX",
-      "close": 132.01,
-      "previousClose": 138.74,
-      "date": "2026-12-04",
+      "close": 128.2,
+      "previousClose": 132.01,
+      "date": "2026-12-07",
       "currency": "USD",
       "stale": false
     }
