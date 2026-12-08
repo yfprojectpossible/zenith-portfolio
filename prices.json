@@ -1,14 +1,14 @@
 {
-  "updatedAt": "2026-12-08T07:29:25+08:00",
+  "updatedAt": "2026-12-08T18:29:52+08:00",
   "source": "yahoo-finance-chart",
   "quotes": [
     {
       "ticker": "0270.MY",
       "market": "MY",
       "symbol": "0270.KL",
-      "close": 1.68,
+      "close": 1.67,
       "previousClose": 1.68,
-      "date": "2026-12-07",
+      "date": "2026-12-08",
       "currency": "MYR",
       "stale": false
     },
