@@ -1,14 +1,14 @@
 {
-  "updatedAt": "2026-12-16T07:46:24+08:00",
+  "updatedAt": "2026-12-16T18:17:20+08:00",
   "source": "yahoo-finance-chart",
   "quotes": [
     {
       "ticker": "0270.MY",
       "market": "MY",
       "symbol": "0270.KL",
-      "close": 1.64,
-      "previousClose": 1.65,
-      "date": "2026-12-15",
+      "close": 1.66,
+      "previousClose": 1.64,
+      "date": "2026-12-16",
       "currency": "MYR",
       "stale": false
     },
@@ -16,9 +16,9 @@
       "ticker": "CDNA",
       "market": "US",
       "symbol": "CDNA",
-      "close": 81.7,
-      "previousClose": 82.85,
-      "date": "2026-12-15",
+      "close": 82.85,
+      "previousClose": 81.17,
+      "date": "2026-12-14",
       "currency": "USD",
       "stale": false
     },
@@ -26,9 +26,9 @@
       "ticker": "SPCX",
       "market": "US",
       "symbol": "SPCX",
-      "close": 149.25,
-      "previousClose": 146.95,
-      "date": "2026-12-15",
+      "close": 146.95,
+      "previousClose": 144.76,
+      "date": "2026-12-14",
       "currency": "USD",
       "stale": false
     }
